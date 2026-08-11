@@ -117,10 +117,18 @@ class SudokuViewModel: ObservableObject {
     
     // Résoudre automatiquement le Sudoku
     func solve() {
+        guard !isSolving else { return }
         isSolving = true
         
-        // Ceci sera implémenté plus tard avec un algorithme de backtracking
-        // Pour l'instant, c'est juste un espace réservé
+        var newGrid = grid
+        let solved = newGrid.solve()
+        
+        if solved {
+            grid = newGrid
+            gameCompleted = true
+            highlightedValue = nil
+            saveToHistory()
+        }
         
         isSolving = false
         checkCompletion()

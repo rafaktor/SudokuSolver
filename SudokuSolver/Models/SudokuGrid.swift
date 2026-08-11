@@ -31,6 +31,46 @@ struct SudokuGrid {
         }
     }
     
+    // Trouver la prochaine cellule vide (valeur nil)
+    private func findEmptyCell() -> (row: Int, col: Int)? {
+        for row in 0..<SudokuGrid.dimensions {
+            for col in 0..<SudokuGrid.dimensions {
+                if grid[row][col].value == nil {
+                    return (row, col)
+                }
+            }
+        }
+        return nil
+    }
+
+    // Résolution par backtracking
+    @discardableResult
+    mutating func solve() -> Bool {
+        // Si aucune cellule vide, la grille est résolue
+        guard let (row, col) = findEmptyCell() else {
+            return true
+        }
+        
+        // Essayer les valeurs 1 à 9
+        for value in 1...9 {
+            if isValid(value: value, at: row, col) {
+                // Placer la valeur
+                setCell(at: row, col, value: value)
+                
+                // Continuer récursivement
+                if solve() {
+                    return true
+                }
+                
+                // Retour arrière
+                setCell(at: row, col, value: nil)
+            }
+        }
+        
+        // Aucune valeur ne convient ici
+        return false
+    }
+
     // Accesseur pour obtenir une cellule
     func cell(at row: Int, _ col: Int) -> SudokuCell {
         guard isValidIndex(row, col) else { return SudokuCell() }
